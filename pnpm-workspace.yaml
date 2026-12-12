@@ -17,8 +17,24 @@ auditConfig:
   # REMOVE as soon as deepmerge >= 4.3.2 is released — then override to it if
   # addons-linter does not pick it up, and `pnpm audit` must pass without
   # exceptions again.
+  #
+  # Three css-what advisories — CSS delimiters re-emitted from selectors, and two
+  # stack exhaustions on deeply nested selectors. The 6.x copy is reached only
+  # through web-ext > addons-linter > cheerio > css-select 5, which asks for
+  # ^6.1.0; the fix exists only as 8.1.0. Accepted because:
+  #   - as above, web-ext is a devDependency and addons-linter only ever parses
+  #     this project's own build output, never selectors an outsider controls,
+  #   - no patched 6.x release exists, and forcing css-select 5 onto the 8.x
+  #     line across two majors risks breaking the linter for a moderate,
+  #     unreachable finding.
+  #
+  # REMOVE as soon as addons-linter's cheerio resolves css-what >= 8.1.0, or a
+  # patched 6.x is released (then override to it).
   ignoreGhsas:
     - GHSA-gcqx-w48m-w2h4 # deepmerge, prototype poisoning via addons-linter
+    - GHSA-4x64-245j-54h4 # css-what 6.x, CSS delimiter re-emission via addons-linter
+    - GHSA-2xp8-p559-r942 # css-what 6.x, nested selector parse overflow via addons-linter
+    - GHSA-9j36-46c5-8qff # css-what 6.x, nested selector serialize overflow via addons-linter
 
 overrides:
   # ajv (via web-ext > addons-linter) still resolves fast-uri 3.1.5, which four
